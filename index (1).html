@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layover Run Co. - Run Local. Everywhere.</title>
+  <meta name="description" content="Never miss a run, never run alone. Connect with local runners and discover safe, vetted routes in every city you visit. Find runner-friendly hotels within steps of the best running.">
+  
+  <!-- Tailwind CSS from CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React and ReactDOM from CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone for JSX transformation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const { MapPin, Clock, TrendingUp, Shield, Hotel, Star, Coffee, Dumbbell, Lock, Navigation } = lucide;
+
+    // Route data for Miami
+    const miamiRoutes = [
+      {
+        id: 1,
+        name: "Don Soffer Exercise Trail",
+        location: "Aventura, FL",
+        distance: "3.2 miles",
+        difficulty: "Easy",
+        surface: "Paved",
+        elevation: "Flat",
+        safety: 5,
+        description: "A beautiful, dedicated exercise trail perfect for runners of all levels. The Don Soffer Trail offers a scenic, safe route through Aventura with excellent lighting and plenty of amenities.",
+        highlights: [
+          "100% dedicated running/walking path",
+          "Excellent lighting for early morning runs",
+          "Water fountains every 0.5 miles",
+          "Restrooms available at multiple points",
+          "Completely flat - perfect for speed work or recovery runs",
+          "Popular with local running community"
+        ],
+        amenities: {
+          water: true,
+          restrooms: true,
+          lighting: "Excellent",
+          shade: "Partial",
+          parking: true
+        },
+        bestTime: "Early morning (5-7 AM) or evening (6-8 PM) - less heat, more runners",
+        hotels: [
+          {
+            name: "Residence Inn Aventura",
+            distance: "0.4 miles",
+            walkTime: "8 minutes",
+            price: "$$",
+            runnerScore: 4.8,
+            badges: ["Early Bird Friendly", "Gear Storage", "Runner Verified"],
+            amenities: ["Free breakfast from 5 AM", "Secure luggage storage", "24-hour fitness center", "Quick check-in"],
+            bookingUrl: "https://www.booking.com/hotel/us/residence-inn-miami-aventura.html"
+          },
+          {
+            name: "Courtyard Miami Aventura Mall",
+            distance: "0.6 miles",
+            walkTime: "12 minutes",
+            price: "$$",
+            runnerScore: 4.5,
+            badges: ["Runner Verified", "Gear Access"],
+            amenities: ["Starbucks in lobby", "Near running stores", "Late checkout available"],
+            bookingUrl: "https://www.booking.com/hotel/us/courtyard-miami-aventura-mall.html"
+          },
+          {
+            name: "AC Hotel Miami Aventura",
+            distance: "0.5 miles",
+            walkTime: "10 minutes",
+            price: "$$$",
+            runnerScore: 4.7,
+            badges: ["Early Bird Friendly", "Quick Turnaround"],
+            amenities: ["European breakfast from 6 AM", "Modern showers", "Rooftop terrace for stretching"],
+            bookingUrl: "https://www.booking.com/hotel/us/ac-miami-aventura.html"
+          }
+        ],
+        coordinates: { lat: 25.9564, lng: -80.1393 }
+      },
+      {
+        id: 2,
+        name: "Miami Beach Boardwalk",
+        location: "Miami Beach, FL",
+        distance: "7.0 miles (one way)",
+        difficulty: "Easy",
+        surface: "Paved boardwalk",
+        elevation: "Flat",
+        safety: 5,
+        description: "Iconic oceanfront boardwalk running from South Pointe Park to 46th Street. Stunning ocean views, constant sea breeze, and the energy of Miami Beach. Perfect for any distance - run as far as you want and turn back.",
+        highlights: [
+          "Unobstructed Atlantic Ocean views",
+          "Dedicated pedestrian/runner path separated from bikes",
+          "Always active with other runners and walkers",
+          "Perfect for sunrise runs",
+          "Can extend to 14 miles round trip",
+          "Multiple entry/exit points if you need to cut it short"
+        ],
+        amenities: {
+          water: true,
+          restrooms: true,
+          lighting: "Good (but use caution before sunrise)",
+          shade: "None",
+          parking: true
+        },
+        bestTime: "Sunrise (6-7 AM) for cooler temps and best views. Avoid midday heat.",
+        hotels: [
+          {
+            name: "Loews Miami Beach Hotel",
+            distance: "0.2 miles",
+            walkTime: "4 minutes",
+            price: "$$$",
+            runnerScore: 4.9,
+            badges: ["Runner Verified", "Early Bird Friendly", "Quick Turnaround"],
+            amenities: ["Direct boardwalk access", "Coffee bar opens 5:30 AM", "Fantastic showers", "Secure gear check"],
+            bookingUrl: "https://www.booking.com/hotel/us/loews-miami-beach.html"
+          },
+          {
+            name: "Royal Palm South Beach",
+            distance: "0.3 miles",
+            walkTime: "6 minutes",
+            price: "$$",
+            runnerScore: 4.6,
+            badges: ["Runner Verified", "Gear Storage"],
+            amenities: ["Boardwalk access", "Bike rentals available", "Good location for various distances"],
+            bookingUrl: "https://www.booking.com/hotel/us/royal-palm-south-beach.html"
+          },
+          {
+            name: "Eden Roc Miami Beach",
+            distance: "0.1 miles",
+            walkTime: "2 minutes",
+            price: "$$$",
+            runnerScore: 4.7,
+            badges: ["Early Bird Friendly", "Quick Turnaround"],
+            amenities: ["Literally steps to boardwalk", "Multiple entry points", "Excellent facilities"],
+            bookingUrl: "https://www.booking.com/hotel/us/eden-roc-miami.html"
+          }
+        ],
+        coordinates: { lat: 25.7907, lng: -80.1300 }
+      },
+      {
+        id: 3,
+        name: "Brickell Bay Loop",
+        location: "Brickell, Miami, FL",
+        distance: "4.5 miles",
+        difficulty: "Moderate",
+        surface: "Sidewalk/paved path",
+        elevation: "Flat with bridges",
+        safety: 4,
+        description: "Urban running through Miami's financial district with stunning bay views and skyline vistas. This route takes you along Biscayne Bay, across a bridge, and back through downtown Brickell. Great for business travelers staying in the area.",
+        highlights: [
+          "Biscayne Bay waterfront path",
+          "Brickell Bridge for slight elevation change",
+          "City skyline views",
+          "Well-lit and populated",
+          "Connects to other downtown routes easily",
+          "Coffee shops every 0.5 miles for post-run fuel"
+        ],
+        amenities: {
+          water: true,
+          restrooms: false,
+          lighting: "Excellent",
+          shade: "Minimal",
+          parking: true
+        },
+        bestTime: "Early morning (5-7 AM) before traffic. Avoid rush hour sidewalk congestion.",
+        hotels: [
+          {
+            name: "EAST Miami",
+            distance: "0.2 miles",
+            walkTime: "4 minutes",
+            price: "$$$",
+            runnerScore: 4.8,
+            badges: ["Runner Verified", "Early Bird Friendly", "Quick Turnaround"],
+            amenities: ["Direct bay access", "Rooftop pool for recovery", "Fast elevators", "Premium showers"],
+            bookingUrl: "https://www.booking.com/hotel/us/east-miami.html"
+          },
+          {
+            name: "Four Seasons Hotel Miami",
+            distance: "0.3 miles",
+            walkTime: "6 minutes",
+            price: "$$$$",
+            runnerScore: 4.9,
+            badges: ["Runner Verified", "Early Bird Friendly", "Gear Storage"],
+            amenities: ["Concierge route recommendations", "Early breakfast", "Spa access", "Premium location"],
+            bookingUrl: "https://www.booking.com/hotel/us/four-seasons-miami.html"
+          },
+          {
+            name: "Atton Brickell Miami",
+            distance: "0.4 miles",
+            walkTime: "8 minutes",
+            price: "$$",
+            runnerScore: 4.4,
+            badges: ["Gear Storage"],
+            amenities: ["Budget-friendly", "Good value", "Rooftop terrace", "Central location"],
+            bookingUrl: "https://www.booking.com/hotel/us/atton-brickell-miami.html"
+          }
+        ],
+        coordinates: { lat: 25.7617, lng: -80.1918 }
+      },
+      {
+        id: 4,
+        name: "Amelia Earhart Park Trail",
+        location: "Hialeah, FL",
+        distance: "3.5 miles",
+        difficulty: "Easy",
+        surface: "Paved trail",
+        elevation: "Flat",
+        safety: 4,
+        description: "A peaceful park setting away from the urban buzz. Named after the famous aviator (perfect for a pilot!), this park offers shaded trails around lakes with local wildlife. Great for a nature-focused run without leaving the Miami area.",
+        highlights: [
+          "Shaded tree-lined paths",
+          "Lakes and natural scenery",
+          "Named after aviation legend Amelia Earhart",
+          "Quieter than beach/urban routes",
+          "Good for hot days due to shade",
+          "Mountain bike trails nearby if you want variety"
+        ],
+        amenities: {
+          water: true,
+          restrooms: true,
+          lighting: "Limited (daylight hours recommended)",
+          shade: "Excellent",
+          parking: true
+        },
+        bestTime: "Early morning or late afternoon. Park hours: 9 AM-7 PM, arrive before closing.",
+        hotels: [
+          {
+            name: "Hampton Inn Miami Airport West",
+            distance: "2.1 miles",
+            walkTime: "5 minute drive",
+            price: "$",
+            runnerScore: 4.2,
+            badges: ["Early Bird Friendly"],
+            amenities: ["Free parking", "Free breakfast from 5:30 AM", "Rental car friendly", "Good value"],
+            bookingUrl: "https://www.booking.com/hotel/us/hampton-inn-miami-airport-west.html"
+          },
+          {
+            name: "Homewood Suites Miami Airport West",
+            distance: "2.3 miles",
+            walkTime: "6 minute drive",
+            price: "$$",
+            runnerScore: 4.3,
+            badges: ["Early Bird Friendly", "Gear Storage"],
+            amenities: ["Full kitchen", "Evening socials", "Free parking", "Quiet location"],
+            bookingUrl: "https://www.booking.com/hotel/us/homewood-suites-miami-airport-west.html"
+          }
+        ],
+        coordinates: { lat: 25.8067, lng: -80.3115 }
+      },
+      {
+        id: 5,
+        name: "Miami Lakes Loop",
+        location: "Miami Lakes, FL",
+        distance: "5.0 miles",
+        difficulty: "Easy",
+        surface: "Sidewalk/residential streets",
+        elevation: "Flat",
+        safety: 4,
+        description: "Suburban running through the planned community of Miami Lakes. Safe, quiet residential streets with the Main Street area offering cafes and shops. Great for a peaceful run away from tourist areas.",
+        highlights: [
+          "Safe, quiet residential neighborhood",
+          "Well-maintained sidewalks",
+          "Miami Lakes Main Street for post-run coffee",
+          "Less humidity than coastal routes",
+          "Local runner community",
+          "Easy to extend or shorten distance"
+        ],
+        amenities: {
+          water: false,
+          restrooms: false,
+          lighting: "Good residential lighting",
+          shade: "Good",
+          parking: true
+        },
+        bestTime: "Early morning (5-7 AM) or evening (after 6 PM) to avoid midday heat.",
+        hotels: [
+          {
+            name: "Courtyard Miami Lakes",
+            distance: "0.3 miles",
+            walkTime: "6 minutes",
+            price: "$$",
+            runnerScore: 4.5,
+            badges: ["Runner Verified", "Gear Storage"],
+            amenities: ["Walking distance to Main Street", "Starbucks on-site", "Free parking", "Quiet location"],
+            bookingUrl: "https://www.booking.com/hotel/us/courtyard-miami-lakes.html"
+          },
+          {
+            name: "Shula's Hotel & Golf Club",
+            distance: "1.2 miles",
+            walkTime: "4 minute drive",
+            price: "$$$",
+            runnerScore: 4.6,
+            badges: ["Early Bird Friendly"],
+            amenities: ["Golf course views", "Spa facilities", "Multiple dining options", "Resort feel"],
+            bookingUrl: "https://www.booking.com/hotel/us/shulas-hotel-golf-club.html"
+          }
+        ],
+        coordinates: { lat: 25.9087, lng: -80.3087 }
+      }
+    ];
+
+    // Badge icon mapping
+    const badgeIcons = {
+      "Early Bird Friendly": Coffee,
+      "Runner Verified": Star,
+      "Gear Storage": Lock,
+      "Quick Turnaround": Clock,
+      "Gear Access": Dumbbell
+    };
+
+    // Main App Component
+    const LayoverRunApp = () => {
+      const [selectedRoute, setSelectedRoute] = useState(null);
+      const [emailSignup, setEmailSignup] = useState('');
+      const [signupStatus, setSignupStatus] = useState('');
+
+      const handleEmailSignup = (e) => {
+        e.preventDefault();
+        setSignupStatus('Thanks for joining! We\'ll be in touch soon.');
+        setEmailSignup('');
+        setTimeout(() => setSignupStatus(''), 3000);
+      };
+
+      // Safety rating stars
+      const SafetyRating = ({ rating }) => (
+        <div className="flex items-center gap-1">
+          {[...Array(5)].map((_, i) => (
+            <Star
+              key={i}
+              className={`w-4 h-4 ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+            />
+          ))}
+        </div>
+      );
+
+      // Icon wrapper to handle lucide-react icons properly
+      const Icon = ({ icon: IconComponent, ...props }) => {
+        React.useEffect(() => {
+          lucide.createIcons();
+        });
+        return <i data-lucide={IconComponent.name.toLowerCase()} {...props}></i>;
+      };
+
+      // If a route is selected, show route detail page
+      if (selectedRoute) {
+        const route = miamiRoutes.find(r => r.id === selectedRoute);
+        
+        return (
+          <div className="min-h-screen bg-gray-50">
+            {/* Header */}
+            <header className="bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg">
+              <div className="max-w-7xl mx-auto px-4 py-6">
+                <button 
+                  onClick={() => setSelectedRoute(null)}
+                  className="flex items-center gap-2 text-white hover:text-orange-100 mb-4 transition"
+                >
+                  <Navigation className="w-4 h-4 rotate-180" />
+                  Back to routes
+                </button>
+                <h1 className="text-3xl font-bold">Layover Run Co.</h1>
+                <p className="text-orange-100">Run Local. Everywhere.</p>
+              </div>
+            </header>
+
+            <div className="max-w-7xl mx-auto px-4 py-8">
+              {/* Route Header */}
+              <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">{route.name}</h2>
+                <div className="flex items-center gap-2 text-gray-600 mb-4">
+                  <MapPin className="w-5 h-5" />
+                  <span>{route.location}</span>
+                </div>
+
+                {/* Route Stats */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-600">Distance</div>
+                    <div className="text-lg font-semibold text-orange-600">{route.distance}</div>
+                  </div>
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-600">Difficulty</div>
+                    <div className="text-lg font-semibold text-orange-600">{route.difficulty}</div>
+                  </div>
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-600">Surface</div>
+                    <div className="text-lg font-semibold text-orange-600">{route.surface}</div>
+                  </div>
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-600">Elevation</div>
+                    <div className="text-lg font-semibold text-orange-600">{route.elevation}</div>
+                  </div>
+                  <div className="bg-orange-50 p-3 rounded-lg">
+                    <div className="text-sm text-gray-600">Safety Rating</div>
+                    <SafetyRating rating={route.safety} />
+                  </div>
+                </div>
+
+                {/* Description */}
+                <p className="text-gray-700 mb-4">{route.description}</p>
+
+                {/* Best Time */}
+                <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+                  <div className="flex items-start gap-2">
+                    <Clock className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <div>
+                      <div className="font-semibold text-blue-900">Best Time to Run</div>
+                      <div className="text-blue-800">{route.bestTime}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Highlights */}
+                <div className="mb-6">
+                  <h3 className="text-xl font-semibold mb-3">Route Highlights</h3>
+                  <ul className="space-y-2">
+                    {route.highlights.map((highlight, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-orange-500 mt-1">✓</span>
+                        <span className="text-gray-700">{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Amenities */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                  <div className={`p-3 rounded-lg ${route.amenities.water ? 'bg-green-50' : 'bg-gray-50'}`}>
+                    <div className="text-sm font-medium">Water</div>
+                    <div className={`text-sm ${route.amenities.water ? 'text-green-600' : 'text-gray-500'}`}>
+                      {route.amenities.water ? 'Available' : 'Not available'}
+                    </div>
+                  </div>
+                  <div className={`p-3 rounded-lg ${route.amenities.restrooms ? 'bg-green-50' : 'bg-gray-50'}`}>
+                    <div className="text-sm font-medium">Restrooms</div>
+                    <div className={`text-sm ${route.amenities.restrooms ? 'text-green-600' : 'text-gray-500'}`}>
+                      {route.amenities.restrooms ? 'Available' : 'Not available'}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-blue-50">
+                    <div className="text-sm font-medium">Lighting</div>
+                    <div className="text-sm text-blue-600">{route.amenities.lighting}</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-blue-50">
+                    <div className="text-sm font-medium">Shade</div>
+                    <div className="text-sm text-blue-600">{route.amenities.shade}</div>
+                  </div>
+                  <div className={`p-3 rounded-lg ${route.amenities.parking ? 'bg-green-50' : 'bg-gray-50'}`}>
+                    <div className="text-sm font-medium">Parking</div>
+                    <div className={`text-sm ${route.amenities.parking ? 'text-green-600' : 'text-gray-500'}`}>
+                      {route.amenities.parking ? 'Available' : 'Not available'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Hotels Section */}
+              <div className="bg-white rounded-lg shadow-md p-6">
+                <div className="flex items-center gap-3 mb-6">
+                  <Hotel className="w-6 h-6 text-orange-600" />
+                  <h3 className="text-2xl font-bold text-gray-900">Runner-Friendly Hotels Nearby</h3>
+                </div>
+                <p className="text-gray-600 mb-6">
+                  These hotels are within easy reach of this route and have been verified by traveling runners.
+                </p>
+
+                <div className="space-y-4">
+                  {route.hotels.map((hotel, idx) => {
+                    return (
+                      <div key={idx} className="border border-gray-200 rounded-lg p-5 hover:shadow-lg transition">
+                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                          <div className="flex-1">
+                            <div className="flex items-start justify-between mb-2">
+                              <h4 className="text-xl font-semibold text-gray-900">{hotel.name}</h4>
+                              <span className="text-lg font-semibold text-orange-600">{hotel.price}</span>
+                            </div>
+                            
+                            <div className="flex items-center gap-4 mb-3 text-sm text-gray-600">
+                              <span className="flex items-center gap-1">
+                                <MapPin className="w-4 h-4" />
+                                {hotel.distance} ({hotel.walkTime} walk)
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                                {hotel.runnerScore} Runner Score
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 mb-3">
+                              {hotel.badges.map((badge, bidx) => {
+                                const IconComponent = badgeIcons[badge] || Star;
+                                return (
+                                  <span key={bidx} className="inline-flex items-center gap-1 bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-medium">
+                                    <IconComponent className="w-3 h-3" />
+                                    {badge}
+                                  </span>
+                                );
+                              })}
+                            </div>
+
+                            <ul className="space-y-1 mb-4">
+                              {hotel.amenities.map((amenity, aidx) => (
+                                <li key={aidx} className="text-sm text-gray-600 flex items-start gap-2">
+                                  <span className="text-green-500">•</span>
+                                  {amenity}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <a 
+                            href={hotel.bookingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-orange-600 text-white px-6 py-3 rounded-lg hover:bg-orange-700 transition font-semibold text-center whitespace-nowrap"
+                          >
+                            View Rates
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="text-sm text-blue-900">
+                    <strong>💡 Booking Tip:</strong> These affiliate links help support Layover Run Co. at no extra cost to you. 
+                    You get the same rates, and we can keep creating great running content for travelers!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <footer className="bg-gray-900 text-white py-8 mt-12">
+              <div className="max-w-7xl mx-auto px-4 text-center">
+                <p className="text-gray-400">© 2024 Layover Run Co. - Run Local. Everywhere.</p>
+              </div>
+            </footer>
+          </div>
+        );
+      }
+
+      // Main home/route list page
+      return (
+        <div className="min-h-screen bg-gray-50">
+          {/* Hero Section */}
+          <header className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+            <div className="max-w-7xl mx-auto px-4 py-16 md:py-24">
+              <div className="max-w-3xl">
+                <h1 className="text-4xl md:text-6xl font-bold mb-4">
+                  Never Miss a Run.<br />Never Run Alone.
+                </h1>
+                <p className="text-xl md:text-2xl text-orange-100 mb-8">
+                  Connect with local runners and discover safe, vetted routes in every city you visit. 
+                  Book hotels within steps of the best running.
+                </p>
+                <form onSubmit={handleEmailSignup} className="flex flex-col sm:flex-row gap-3 max-w-md">
+                  <input
+                    type="email"
+                    value={emailSignup}
+                    onChange={(e) => setEmailSignup(e.target.value)}
+                    placeholder="Enter your email"
+                    className="flex-1 px-4 py-3 rounded-lg text-gray-900"
+                    required
+                  />
+                  <button 
+                    type="submit"
+                    className="bg-white text-orange-600 px-6 py-3 rounded-lg font-semibold hover:bg-orange-50 transition"
+                  >
+                    Join Waitlist
+                  </button>
+                </form>
+                {signupStatus && (
+                  <p className="mt-3 text-orange-100 font-medium">{signupStatus}</p>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* Founder Story */}
+          <section className="bg-white py-12 border-b">
+            <div className="max-w-4xl mx-auto px-4">
+              <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">Built by a Traveling Runner</h2>
+              <div className="prose prose-lg max-w-none text-gray-700">
+                <p className="text-center italic mb-4">
+                  "18 months ago, I couldn't run down the street. Today, I've completed marathons and 100-mile bike races."
+                </p>
+                <p>
+                  As a corporate pilot constantly traveling, I struggled to find safe places to run and local communities to connect with. 
+                  Hotel treadmills were boring. Running alone in unfamiliar cities felt risky. And I kept booking hotels in the wrong part of town.
+                </p>
+                <p>
+                  I built Layover Run Co. to solve my own problem—and to help every traveling runner stay consistent, stay safe, and never run alone. 
+                  Whether you have a 6-hour layover or a week-long business trip, your running community travels with you now.
+                </p>
+                <p className="text-center font-semibold text-orange-600">
+                  — Mike, Founder & Corporate Pilot
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Value Props */}
+          <section className="py-12 bg-gray-50">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="grid md:grid-cols-3 gap-8">
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Shield className="w-8 h-8 text-orange-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Safety First</h3>
+                  <p className="text-gray-600">Vetted routes with safety ratings, lighting info, and local runner insights.</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Hotel className="w-8 h-8 text-orange-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Book Smarter</h3>
+                  <p className="text-gray-600">Find hotels within steps of the best running routes. Never book the wrong location again.</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <MapPin className="w-8 h-8 text-orange-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Run Local</h3>
+                  <p className="text-gray-600">Experience cities like a local runner, not a tourist. Authentic routes, real communities.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Routes Section */}
+          <section className="py-12 bg-white">
+            <div className="max-w-7xl mx-auto px-4">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2 text-center">Miami Running Routes</h2>
+              <p className="text-gray-600 text-center mb-8">5 vetted routes perfect for traveling runners</p>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {miamiRoutes.map((route) => (
+                  <div 
+                    key={route.id}
+                    className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-xl transition cursor-pointer"
+                    onClick={() => setSelectedRoute(route.id)}
+                  >
+                    <div className="h-48 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+                      <MapPin className="w-16 h-16 text-white opacity-50" />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="text-xl font-semibold text-gray-900 mb-2">{route.name}</h3>
+                      <div className="flex items-center gap-2 text-gray-600 text-sm mb-3">
+                        <MapPin className="w-4 h-4" />
+                        <span>{route.location}</span>
+                      </div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-orange-600 font-semibold">{route.distance}</span>
+                        <SafetyRating rating={route.safety} />
+                      </div>
+                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">{route.description}</p>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
+                        <Hotel className="w-4 h-4" />
+                        <span>{route.hotels.length} runner-friendly hotels nearby</span>
+                      </div>
+                      <button className="w-full bg-orange-600 text-white py-2 rounded-lg hover:bg-orange-700 transition font-semibold">
+                        View Route Details
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CTA Section */}
+          <section className="bg-gradient-to-r from-orange-500 to-orange-600 text-white py-12">
+            <div className="max-w-4xl mx-auto px-4 text-center">
+              <h2 className="text-3xl font-bold mb-4">More Cities Coming Soon</h2>
+              <p className="text-xl text-orange-100 mb-6">
+                Atlanta • Dallas • Chicago • New York • Denver • Los Angeles • and more
+              </p>
+              <form onSubmit={handleEmailSignup} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                <input
+                  type="email"
+                  value={emailSignup}
+                  onChange={(e) => setEmailSignup(e.target.value)}
+                  placeholder="Enter your email"
+                  className="flex-1 px-4 py-3 rounded-lg text-gray-900"
+                  required
+                />
+                <button 
+                  type="submit"
+                  className="bg-white text-orange-600 px-6 py-3 rounded-lg font-semibold hover:bg-orange-50 transition"
+                >
+                  Stay Updated
+                </button>
+              </form>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-gray-900 text-white py-8">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                  <h3 className="text-xl font-bold mb-4">Layover Run Co.</h3>
+                  <p className="text-gray-400">Run Local. Everywhere.</p>
+                </div>
+                <div>
+                  <h4 className="font-semibold mb-3">Contact</h4>
+                  <p className="text-gray-400">Questions? Email us at:</p>
+                  <a href="mailto:hello@layoverrun.co" className="text-orange-400 hover:text-orange-300">
+                    hello@layoverrun.co
+                  </a>
+                </div>
+                <div>
+                  <h4 className="font-semibold mb-3">Coming Soon</h4>
+                  <ul className="text-gray-400 space-y-1">
+                    <li>Mobile App</li>
+                    <li>50+ Cities</li>
+                    <li>Local Guide Network</li>
+                    <li>Corporate Wellness Programs</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="border-t border-gray-800 pt-6 text-center text-gray-400">
+                <p>© 2024 Layover Run Co. Built by runners, for runners.</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    };
+
+    // Render the app
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<LayoverRunApp />);
+
+    // Initialize lucide icons after render
+    setTimeout(() => lucide.createIcons(), 100);
+  </script>
+</body>
+</html>
